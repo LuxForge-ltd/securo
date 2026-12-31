@@ -20,6 +20,18 @@ credentials never leave Gateway. The backend decides what the person may do.
 Without `SECURO_API_URL` the extension adds its permission (`securo:use`, held by every role) and
 no paths.
 
+## Gateway's service token for Securo
+
+Run once in the Gateway container (Gateway 0.0.41 or later, with `GATEWAY_EXTENSIONS` including
+`securo`), then point `SECURO_API_TOKEN_FILE` at the file:
+
+```bash
+gateway service-token securo-api --permission securo:use --permission identity:act-for --to-file /data/secrets/securo-api.token --label "Securo API"
+```
+
+A later run keeps the working token. The token is written readable only by its owner and is never
+printed.
+
 ## Install and check
 
 ```bash
