@@ -4,7 +4,7 @@ Handoff record for agent work in this repository, as required by LuxForge
 [AI Agent Governance](https://github.com/LuxForge-ltd/pillars/blob/main/standards/ai-agent-governance.md#phase-ledger).
 Read this before starting work; update it as part of each approved commit.
 
-- Repository: `Ben-LuxForge/securo` (fork of `securo-finance/securo`)
+- Repository: `LuxForge-ltd/securo` (fork of `securo-finance/securo`; moved from `Ben-LuxForge/securo` on 2026-12-31, older pull request links redirect)
 - Integration branch: `Dev`
 - Upstream tracking branch: `upstream-main`
 - Current version: see `VERSION`
@@ -90,6 +90,7 @@ Read this before starting work; update it as part of each approved commit.
 | 10 (deploy) | `phase-10-luxrail-dev-deployment` | 0.0.11 | Deployed and checked; committed, pull request open | see log |
 | 12 (sign-in) | `phase-12-gateway-sign-in` | 0.0.13 (0.0.12 is held by phase 11's uncommitted work; rechecked at merge) | Built and checked in the cloud; committed; JOYEUSE run owed; push and pull request pending | none yet |
 | 13 (sign-in screens) | `phase-13-foundations-sign-in` (stacked on 12) | 0.0.14 (rechecked at merge) | Built and checked in the cloud; committed; device run and image build owed; push and pull request pending | none yet |
+| 14 (Gateway and dev environment) | `phase-14-gateway-dev-environment` (stacked on 13) | 0.0.15 at completion (rechecked at merge) | In progress: Securo's Gateway extension built and tested in the cloud on Foundry 199317e; separate LuxRail dev environment and email sending still to do | none yet |
 
 ## Log
 

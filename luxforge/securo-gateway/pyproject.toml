@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "securo-gateway"
+version = "0.0.1"
+description = "Securo's Gateway extension: sign-in on Foundry accounts, Securo's API passed on to its private backend"
+requires-python = ">=3.12"
+dependencies = ["luxforge-gateway"]
+
+[project.entry-points."luxforge_gateway.extensions"]
+securo = "securo_gateway:extension"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/securo_gateway"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["securo_gateway"]
