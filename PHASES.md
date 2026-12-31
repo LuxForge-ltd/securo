@@ -4,7 +4,7 @@ Handoff record for agent work in this repository, as required by LuxForge
 [AI Agent Governance](https://github.com/LuxForge-ltd/pillars/blob/main/standards/ai-agent-governance.md#phase-ledger).
 Read this before starting work; update it as part of each approved commit.
 
-- Repository: `Ben-LuxForge/securo` (fork of `securo-finance/securo`)
+- Repository: `LuxForge-ltd/securo` (fork of `securo-finance/securo`; moved from `Ben-LuxForge/securo` on 2026-12-31, older pull request links redirect)
 - Integration branch: `Dev`
 - Upstream tracking branch: `upstream-main`
 - Current version: see `VERSION`
