@@ -56,6 +56,23 @@ Read this before starting work; update it as part of each approved commit.
   the household module is deployed to LuxRail dev (LAN only, synthetic data). The soak timer
   scheduled for 2026-12-01 was cancelled.
 
+### Sign-in on Foundations and Foundry accounts (phases 12 to 15)
+
+- 2026-12-31 15:14 UTC, Ben in the LuxForge CORE project chat: "happy - do it", approving the plan
+  "Securo sign-in on Foundations and Foundry accounts" (https://claude.ai/artifact/CVPtQ3JaXQZFG3rxSDSkRU),
+  asked for at 15:05 to 15:08 UTC (a Register button, password recovery, "foundation code").
+  Jira LFD-1011.
+- Phases: 12 identity bridge and `AUTH_MODE` switch; 13 Foundations sign-in, create account,
+  forgot and reset screens; 14 Securo Gateway extension and a separate dev environment with
+  made-up data; 15 account move script, proven on a restored copy.
+- Not covered, each needs Ben's own word: the live switch, changing or moving existing accounts
+  or data on the running Securo (backup first), restoring real household data anywhere new, and
+  any test accounts. Securo's own sign-up stays off.
+- Commits and pull requests for these dev phases are covered by Ben's standing approval of
+  2026-12-26 19:46 UTC (project chat: build, commit, open PRs and merge validated development work),
+  read together with the plan approval above (judged on 2026-12-31 at the coordinator's request).
+  Merging into `Dev` redeploys the running Securo on LuxRail, so each merge still waits for Ben's word.
+
 ## Phases
 
 | Phase | Branch | Version | Status | Pull request |
@@ -71,6 +88,7 @@ Read this before starting work; update it as part of each approved commit.
 | 08 (Wave 9) | `phase-08-household-readiness-checks` | 0.0.9 | Done; merged into `Dev` | [#8](https://github.com/Ben-LuxForge/securo/pull/8), merge `bc8565a` |
 | 09 (hook 5) | `phase-09-household-backup-hook` | 0.0.10 | Done; merged into `Dev` | [#9](https://github.com/Ben-LuxForge/securo/pull/9), merge `c2872c2` |
 | 10 (deploy) | `phase-10-luxrail-dev-deployment` | 0.0.11 | Deployed and checked; committed, pull request open | see log |
+| 12 (sign-in) | `phase-12-gateway-sign-in` | 0.0.13 (0.0.12 is held by phase 11's uncommitted work; rechecked at merge) | Built and checked in the cloud; committed; JOYEUSE run owed; push and pull request pending | none yet |
 
 ## Log
 
@@ -324,3 +342,9 @@ Read this before starting work; update it as part of each approved commit.
 - 2026-12-06 19:46 UTC, Ben in the Luxhome project thread: "yes commit". This approves committing
   phase 10, pushing `phase-10-luxrail-dev-deployment` and opening a pull request into `Dev`.
   Merging still needs his word.
+- 2026-12-31 15:20 to 16:10 UTC: phase 12 built in a cloud session from `Dev` `a455687` (branch
+  `phase-12-gateway-sign-in`): `AUTH_MODE=luxforge` sign-in through the application's Gateway,
+  account links chain `lf_0001`, ADR L0010, sign-in hooks 1 to 7. Checks in the cloud container
+  (PostgreSQL 16, Python 3.14, Foundry `luxforge` 0.23.0 from `dev` `718e8e3`): `luxforge_tests`
+  19 passed; Securo's `tests/` 9937 passed, 175 skipped, 62 failed; the same 62 plugin-runner tests fail on unchanged `Dev` in this container (the sandbox user cannot read the venv), so none is caused by this phase; ruff and ty clean on changed files.
+  Device run on JOYEUSE owed.

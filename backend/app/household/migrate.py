@@ -1,11 +1,12 @@
-"""Migrate and start-up check for Securo plus the household chain.
+"""Migrate and start-up check for Securo plus the household and LuxForge sign-in chains.
 
-    python -m app.household.migrate upgrade       # Securo to head, then household to head
+    python -m app.household.migrate upgrade       # Securo to head, then household, then sign-in
     python -m app.household.migrate check-heads   # both at head, or exit 1
 
 With HOUSEHOLD_ENABLED off this does exactly what Securo does on its own
 (`alembic upgrade head`, `alembic current --check-heads`) and never touches the
-household chain, so turning the module off leaves its tables and data alone.
+household chain, so turning the module off leaves its tables and data alone. The LuxForge
+sign-in chain (lf_ tables) likewise runs only with AUTH_MODE=luxforge.
 Run from backend/ (the folder holding alembic.ini), as Securo's commands are.
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ from alembic.config import Config
 BACKEND = Path(__file__).resolve().parents[2]
 SECURO_INI = BACKEND / "alembic.ini"
 HOUSEHOLD_INI = BACKEND / "household_alembic.ini"
+LUXFORGE_INI = BACKEND / "luxforge_alembic.ini"
 
 
 def _config(ini: Path) -> Config:
@@ -31,10 +33,19 @@ def household_on() -> bool:
     return get_settings().household_enabled
 
 
+def luxforge_on() -> bool:
+    """Sign-in through the application's Gateway (LuxForge fork, sign-in hook 3)."""
+    from app.core.config import get_settings
+
+    return get_settings().auth_mode == "luxforge"
+
+
 def upgrade() -> None:
     command.upgrade(_config(SECURO_INI), "head")
     if household_on():
         command.upgrade(_config(HOUSEHOLD_INI), "head")
+    if luxforge_on():
+        command.upgrade(_config(LUXFORGE_INI), "head")
 
 
 def check_heads() -> None:
@@ -42,6 +53,8 @@ def check_heads() -> None:
     command.current(_config(SECURO_INI), check_heads=True)
     if household_on():
         command.current(_config(HOUSEHOLD_INI), check_heads=True)
+    if luxforge_on():
+        command.current(_config(LUXFORGE_INI), check_heads=True)
 
 
 def main(argv: list[str]) -> int:
