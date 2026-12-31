@@ -126,6 +126,7 @@ upstream: nothing below is imported and Foundry need not be installed.
 | `backend/luxforge_tests/` | Sign-in tests on PostgreSQL with a synthetic realm, outside Securo's `tests/` |
 | `frontend/src/luxforge/` | The build switch and Gateway sign-out (`mode.ts`), the stand-in for the Foundations screens when off (`sign-in.tsx`), the replaced sign-in routes and the "could not open your account" page (`routes.tsx`), the account menu entry (`menu.tsx`) |
 | `frontend/luxforge/` | The Foundations sign-in gate and Settings page (`sign-in.tsx`, built in only with the switch), their styles, a type-check config, and the browser check of the whole journey through a local Gateway |
+| `luxforge/securo-gateway/` | Securo's Gateway extension (`securo-gateway`, entry point `securo`): passes Securo's API paths on to the private backend for the signed-in caller; its README has the configuration and tests |
 
 Switches: `AUTH_MODE` (`securo` or `luxforge`, default `securo`); with `luxforge`,
 `LUXFORGE_AUTH_DATABASE_URL` (the realm database Gateway uses, separate from Securo's) is required
