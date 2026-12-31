@@ -7,13 +7,16 @@ import type { User } from '@/types'
 import { AuthContext, type LoginResult } from '@/contexts/auth-context'
 import { endProviderSession } from '@/lib/provider-logout'
 import { reconnectDelay } from '@/lib/reconnect-delay'
+import { GATEWAY_SESSION, gatewaySignIn, signOutOfGateway } from '@/luxforge/mode'
 
 /** Marks a session that came from the OIDC provider (issue #1623). */
 const OIDC_SESSION_KEY = 'oidc_session'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'))
+  // LuxForge fork, sign-in hook 11 (LUXFORGE.md): behind the Gateway, Foundations has already
+  // signed the person in before Securo renders, and its cookie is the credential.
+  const [token, setToken] = useState<string | null>(() => (gatewaySignIn ? GATEWAY_SESSION : localStorage.getItem('token')))
   const [isLoading, setIsLoading] = useState(true)
   // The stored token is still good; we just could not ask the server. Kept
   // apart from `user === null` so the shell can tell "signed out" and "could
@@ -67,7 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Only a token the server rejects ends the session. No response (offline,
         // server restarting) or a 5xx says nothing about the token, so keep it and
         // drop any user loaded for a previous token; the listeners retry.
-        if (isAxiosError(error) && error.response?.status === 401) {
+        // LuxForge fork, sign-in hook 11: 409 is a Gateway account Securo will not use yet.
+        if (isAxiosError(error) && (error.response?.status === 401 || (gatewaySignIn && error.response?.status === 409))) {
           stopRetrying()
           localStorage.removeItem('token')
           localStorage.removeItem(OIDC_SESSION_KEY)
@@ -180,6 +184,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [login])
 
   const logout = useCallback(() => {
+    // LuxForge fork, sign-in hook 11: signing out ends the Gateway session.
+    if (gatewaySignIn) {
+      queryClient.clear()
+      void signOutOfGateway()
+      return
+    }
     const signedInWithOidc = localStorage.getItem(OIDC_SESSION_KEY) === '1'
     const generationAtSignOut = signInGeneration.current
     localStorage.removeItem('token')

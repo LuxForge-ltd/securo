@@ -59,6 +59,8 @@ import {
   WORKSPACE_KIND_LABEL_KEY,
 } from '@/lib/workspace-kinds'
 import type { Workspace, WorkspaceKind } from '@/types'
+import { ACCOUNT_SETTINGS_PATH, gatewaySignIn } from '@/luxforge/mode'
+import { GatewayAccountMenuItem } from '@/luxforge/menu'
 
 const ROLE_LABEL_KEY: Record<string, string> = {
   owner: 'workspace.roleOwner',
@@ -267,6 +269,9 @@ export function WorkspaceSwitcher({
               {t('auth.changePassword')}
             </DropdownMenuItem>
           )}
+          {/* LuxForge fork, sign-in hook 13 (LUXFORGE.md): behind the Gateway, Foundations Settings
+              holds the password, two-step and passkeys. */}
+          {gatewaySignIn ? <GatewayAccountMenuItem onSelect={() => navigate(ACCOUNT_SETTINGS_PATH)} /> : (<>
           {(localAuthEnabled || user.is_2fa_enabled) && (
             <DropdownMenuItem
               onClick={onTwoFactor}
@@ -283,6 +288,7 @@ export function WorkspaceSwitcher({
             <Fingerprint size={14} />
             {t('auth.passkeysTitle')}
           </DropdownMenuItem>
+          </>)}
           <DropdownMenuItem
             onClick={onBackup}
             className="flex items-center gap-2"

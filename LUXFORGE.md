@@ -124,13 +124,17 @@ upstream: nothing below is imported and Foundry need not be installed.
 | `backend/app/luxforge/` | The Gateway caller backend (`identity.py`), the `securo:use` permission and roles (`permissions.py`), the account link model (`models.py`) |
 | `backend/luxforge_migrations/`, `backend/luxforge_alembic.ini` | The sign-in chain (`lf_alembic_version`; `lf_0001` account links, needs Securo at `135`) |
 | `backend/luxforge_tests/` | Sign-in tests on PostgreSQL with a synthetic realm, outside Securo's `tests/` |
+| `frontend/src/luxforge/` | The build switch and Gateway sign-out (`mode.ts`), the stand-in for the Foundations screens when off (`sign-in.tsx`), the replaced sign-in routes and the "could not open your account" page (`routes.tsx`), the account menu entry (`menu.tsx`) |
+| `frontend/luxforge/` | The Foundations sign-in gate and Settings page (`sign-in.tsx`, built in only with the switch), their styles, a type-check config, and the browser check of the whole journey through a local Gateway |
 
 Switches: `AUTH_MODE` (`securo` or `luxforge`, default `securo`); with `luxforge`,
 `LUXFORGE_AUTH_DATABASE_URL` (the realm database Gateway uses, separate from Securo's) is required
 and Securo's own login, registration, setup, passkeys, TOTP, OIDC, password reset and email change
 are not mounted. The backend image installs Foundry only when built with `LUXFORGE_SPEC`, a pip
 spec pinned to a Foundry commit (`luxforge[postgres,identity] @ git+https://github.com/LuxForge-ltd/foundry@<commit>`),
-with the `github_token` build secret.
+with the `GITHUB_TOKEN` build secret. The frontend's switch is `VITE_AUTH_MODE=luxforge` at build time, with
+`LUXFORGE_FOUNDRY_REF` (a Foundry commit) to build `@luxforge/framework` from; the image is then served
+behind Securo's Gateway (`BACKEND_URL` is the Gateway, which answers `/api/` and `/foundry/`).
 
 Upstream files touched, each marked `LuxForge fork, sign-in hook N`:
 
@@ -143,12 +147,29 @@ Upstream files touched, each marked `LuxForge fork, sign-in hook N`:
 | 5 | `backend/app/core/auth.py` | `UserManager.update` refuses an email change (403 `EMAIL_MANAGED_BY_SIGN_IN`) |
 | 6 | `backend/app/main.py` | Securo's credential and setup routers are not mounted when `AUTH_MODE=luxforge` |
 | 7 | `backend/Dockerfile` | Optional `LUXFORGE_SPEC` build argument installs Foundry with the token as a build secret |
+| 8 | `frontend/vite.config.ts` | With `VITE_AUTH_MODE=luxforge`: `@/luxforge/sign-in` is the Foundations version, `/foundry/` is never the offline fallback, and the dev server proxies it |
+| 9 | `frontend/src/main.tsx` | The app is wrapped in `SignInGate` (a plain wrapper when off) |
+| 10 | `frontend/src/lib/api.ts`, `frontend/src/lib/agents-stream.ts` | Behind the Gateway: no bearer token, `X-LuxForge-Request` on every call, and a 401 does not jump to `/login` |
+| 11 | `frontend/src/contexts/auth-provider.tsx` | Behind the Gateway the session is the cookie; a 409 (older account not moved yet) ends it like a 401; sign-out ends the Gateway session |
+| 12 | `frontend/src/App.tsx` | Securo's login, setup, registration, password and OIDC pages are replaced; `/account/settings` is Foundations Settings |
+| 13 | `frontend/src/components/app-layout.tsx`, `frontend/src/components/workspace-switcher.tsx` | The password, two-step and passkey entries become one "Sign-in and security" entry |
+| 14 | `frontend/src/hooks/use-local-auth.ts` | Securo's own credential controls are off behind the Gateway |
+| 15 | `frontend/Dockerfile` | Optional `VITE_AUTH_MODE` and `LUXFORGE_FOUNDRY_REF` build `@luxforge/framework` in, without touching the lock |
+| 16 | `frontend/default.conf.template` | `/foundry/` is proxied to `BACKEND_URL` like `/api/` |
 
 Commands, from `backend/`:
 
 ```sh
 AUTH_MODE=luxforge python -m app.household.migrate upgrade   # Securo's chain, household (if enabled), then sign-in
 LUXFORGE_TEST_URL=postgresql://... uv run pytest luxforge_tests -p no:cacheprovider   # needs Foundry installed
+```
+
+From `frontend/`, with `@luxforge/framework` installed (`npm install --no-save <its packed .tgz>`):
+
+```sh
+npx tsc -p luxforge                                   # type-check the Foundations sign-in
+VITE_AUTH_MODE=luxforge npx vite build                # the web app behind the Gateway
+REALM_DB_URL=... SECURO_DB_URL=... node luxforge/sign-in-browser-check.cjs   # local Gateway only
 ```
 
 Securo internals the household calls directly (check at every upstream merge):

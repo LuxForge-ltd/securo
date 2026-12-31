@@ -38,17 +38,28 @@ Securo. Instead, Securo gets its own Gateway realm and trusts the Gateway in fro
   changing the email through `PATCH /api/users/me` answers 403: the email belongs to the realm.
 - **Own migration chain.** `lf_account_links` lives in a LuxForge chain (`lf_alembic_version`),
   run after the household chain by `python -m app.household.migrate`, only in `luxforge` mode.
+- **Web app.** With `VITE_AUTH_MODE=luxforge` at build time, Foundations' `AuthGate` stands in front of
+  Securo: brand row, Log in, Create an account, forgotten password and the emailed-link landings.
+  Securo renders only once the Gateway has a session; its own login, registration, setup, password
+  and OIDC pages are replaced, and the account menu's password, two-step and passkey entries become
+  one "Sign-in and security" entry that opens Foundations Settings at `/account/settings`. Calls carry
+  the Gateway's cookie and `X-LuxForge-Request`, never a bearer token. The Foundations code sits
+  outside `src/` (`frontend/luxforge/`) and is aliased in only with the switch, so Securo's own
+  type-check, tests and build never need `@luxforge/framework`.
 - **Image.** Foundry is installed into the backend image only when the `LUXFORGE_SPEC` build
   argument is set, pinned to a Foundry commit, with the GitHub token as a build secret that is
   not left in the image.
 
 ## Consequences
 
-- Upstream code changes are seven small, marked hooks (see `LUXFORGE.md`).
+- Upstream code changes are small, marked hooks (sign-in hooks 1 to 16, see `LUXFORGE.md`).
 - Passwords cannot carry over (Securo's hashes are not Foundry's scrypt), so moved people set a
   password once through Foundations' reset.
-- Securo's `X-Workspace-Id` header has to reach the backend. Foundry's `forward_router` passes
-  only a few headers today; this is raised as a requirement against Foundry.
-- Later phases: the Foundations screens in Securo's frontend, the Gateway extension and its dev
-  environment, and the account move proven on a restored copy. The live switch is a separate
-  decision.
+- Securo's `X-Workspace-Id` header has to reach the backend, and Securo serves lists at the bare
+  prefix (`/api/workspaces`). Foundry's `forward_router` gained both (`forward_headers`, and the bare
+  prefix) at Securo's request.
+- Shared invoice links (`/api/public/*`, no sign-in) and callers with an API token are not passed
+  on yet: `forward_router` always names a signed-in caller, and Securo's backend accepts only a
+  person. Both stay with Securo's own instance until the platform offers them.
+- Later phases: the Gateway extension and its dev environment, and the account move proven on a
+  restored copy. The live switch is a separate decision.

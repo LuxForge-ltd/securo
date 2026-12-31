@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { auth as authApi } from '@/lib/api'
 import { resolveLocalAuthEnabled } from '@/lib/auth-config-utils'
+import { gatewaySignIn } from '@/luxforge/mode'
 
 /**
  * Whether the screens that expose local credential controls (change password,
@@ -20,6 +21,10 @@ export function useLocalAuthEnabled(): boolean {
     staleTime: 60_000,
     retry: false,
     networkMode: 'always',
+    // LuxForge fork, sign-in hook 14 (LUXFORGE.md): behind the Gateway, Foundations Settings holds
+    // the credentials, and Securo's sign-in config route is not served.
+    enabled: !gatewaySignIn,
   })
+  if (gatewaySignIn) return false
   return resolveLocalAuthEnabled(data, isError)
 }
