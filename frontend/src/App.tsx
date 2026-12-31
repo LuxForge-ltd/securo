@@ -18,6 +18,9 @@ import { ModuleRoute } from '@/components/module-route'
 import { AppLayout } from '@/components/app-layout'
 // LuxForge fork, household hook 10 (LUXFORGE.md).
 import { HouseholdRoute, RecurringOrCommitments } from '@/household/components/household-route'
+import { ACCOUNT_SETTINGS_PATH, gatewaySignIn } from '@/luxforge/mode'
+import { gatewaySignInRoutes } from '@/luxforge/routes'
+import { AccountSettingsPage } from '@/luxforge/sign-in'
 
 const SetupPage = lazy(() => import('@/pages/setup'))
 const LoginPage = lazy(() => import('@/pages/login'))
@@ -102,6 +105,9 @@ function App() {
             <WorkspaceProvider>
             <Suspense fallback={<LoadingFallback />}>
               <Routes>
+                {/* LuxForge fork, sign-in hook 12: with VITE_AUTH_MODE=luxforge, Foundations draws
+                    sign-in, registration and recovery, so Securo's own pages are replaced. */}
+                {gatewaySignIn ? gatewaySignInRoutes() : (<>
                 <Route path="/setup" element={<SetupPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/auth/oidc/callback" element={<OIDCCallbackPage />} />
@@ -110,6 +116,7 @@ function App() {
                     /reset-password?token=..., outside the protected routes. */}
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
+                </>)}
                 {/* A client opening a link the sender shared. Deliberately
                     outside ProtectedRoute and outside AppLayout: the
                     recipient has no account, and the token is the whole
@@ -161,6 +168,8 @@ function App() {
                   <Route path="/invoices/products" element={<ModuleRoute module="invoices"><ProductsPage /></ModuleRoute>} />
                   <Route path="/invoices/:id" element={<ModuleRoute module="invoices"><InvoiceDetailPage /></ModuleRoute>} />
                   <Route path="/workspace/settings" element={<WorkspaceSettingsPage />} />
+                  {/* LuxForge fork, sign-in hook 12: the person's own sign-in and security (Foundations Settings). */}
+                  {gatewaySignIn && <Route path={ACCOUNT_SETTINGS_PATH} element={<AccountSettingsPage />} />}
                   <Route path="/plugins" element={<PluginsRoute><PluginsPage /></PluginsRoute>} />
                   <Route path="/plugins/oauth/callback" element={<PluginsRoute><PluginOAuthCallbackPage /></PluginsRoute>} />
                   <Route path="/plugins/:owner/:name" element={<PluginsRoute><PluginDetailPage /></PluginsRoute>} />

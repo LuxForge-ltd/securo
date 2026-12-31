@@ -25,6 +25,20 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # LuxForge fork, sign-in hook 16 (LUXFORGE.md): with VITE_AUTH_MODE=luxforge, BACKEND_URL is
+    # Securo's Gateway, which also answers /foundry/ (who is signed in). Upstream's backend has no
+    # /foundry/ and answers 404.
+    location /foundry/ {
+        resolver ${NGINX_RESOLVER} valid=5s;
+        set $upstream ${BACKEND_URL};
+        proxy_pass $upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+
     # Connecting a bank imports its whole history in this one request; a
     # SimpleFIN link with several institutions can take well over nginx's
     # default 60s read timeout, which turned a working import into a 504

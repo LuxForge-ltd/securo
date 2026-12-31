@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { gatewaySignIn, REQUEST_HEADER } from '@/luxforge/mode'
 import type { LayoutItem } from '@/lib/library'
 import { normalizeBudgetComparisonRows } from '@/lib/budget-settings-utils'
 import type { AxiosResponse } from 'axios'
@@ -156,9 +157,15 @@ export const WORKSPACE_STORAGE_KEY = 'workspace_id'
 
 // Add auth token + active workspace header to requests
 api.interceptors.request.use((config) => {
+  // LuxForge fork, sign-in hook 10 (LUXFORGE.md): behind the Gateway its session cookie is the
+  // credential, and a cookie-authenticated write must say it comes from this page.
+  if (gatewaySignIn) {
+    config.headers[REQUEST_HEADER] = '1'
+  } else {
   const token = localStorage.getItem('token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+  }
   }
   const workspaceId = localStorage.getItem(WORKSPACE_STORAGE_KEY)
   // A request that names its workspace keeps it (a save queued before a switch).
@@ -172,7 +179,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // LuxForge fork, sign-in hook 10: behind the Gateway the auth provider handles a refusal.
+    if (error.response?.status === 401 && !gatewaySignIn) {
       localStorage.removeItem('token')
       window.location.href = '/login'
     }

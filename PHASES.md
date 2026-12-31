@@ -89,6 +89,7 @@ Read this before starting work; update it as part of each approved commit.
 | 09 (hook 5) | `phase-09-household-backup-hook` | 0.0.10 | Done; merged into `Dev` | [#9](https://github.com/Ben-LuxForge/securo/pull/9), merge `c2872c2` |
 | 10 (deploy) | `phase-10-luxrail-dev-deployment` | 0.0.11 | Deployed and checked; committed, pull request open | see log |
 | 12 (sign-in) | `phase-12-gateway-sign-in` | 0.0.13 (0.0.12 is held by phase 11's uncommitted work; rechecked at merge) | Built and checked in the cloud; committed; JOYEUSE run owed; push and pull request pending | none yet |
+| 13 (sign-in screens) | `phase-13-foundations-sign-in` (stacked on 12) | 0.0.14 (rechecked at merge) | Built and checked in the cloud; committed; device run and image build owed; push and pull request pending | none yet |
 
 ## Log
 
@@ -348,3 +349,14 @@ Read this before starting work; update it as part of each approved commit.
   (PostgreSQL 16, Python 3.14, Foundry `luxforge` 0.23.0 from `dev` `718e8e3`): `luxforge_tests`
   19 passed; Securo's `tests/` 9937 passed, 175 skipped, 62 failed; the same 62 plugin-runner tests fail on unchanged `Dev` in this container (the sandbox user cannot read the venv), so none is caused by this phase; ruff and ty clean on changed files.
   Device run on JOYEUSE owed.
+- 2026-12-31 15:30 to 16:00 UTC: phase 13 built in the cloud session on `phase-13-foundations-sign-in`
+  (from phase 12's `7e51fc9`): the Foundations sign-in in front of Securo's web app with
+  `VITE_AUTH_MODE=luxforge`, sign-in hooks 8 to 16. Checks in the cloud container: `npm run typecheck`
+  clean; Securo's frontend tests 2486 passed (257 files); eslint clean (one fast-refresh warning);
+  `vite build` with and without the switch; `tsc -p luxforge` clean against `@luxforge/framework`
+  0.25.0 built from Foundry `dev`. Browser check through a local Gateway (Gateway `Dev` `25965fc`
+  with Securo's draft extension, Foundry `dev` plus the bare-prefix change built as Foundry
+  phase 303, synthetic accounts only): create an account, confirm the email, sign in with an emailed
+  second step, Securo opens with a Personal workspace, Sign-in and security opens Foundations
+  Settings, sign out, forgotten password and reset, sign in again as the same Securo user (one user,
+  one link). Device run on JOYEUSE, the image build and the nginx check are owed.

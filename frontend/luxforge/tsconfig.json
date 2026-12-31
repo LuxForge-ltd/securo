@@ -1,0 +1,10 @@
+{
+  /* Type-checks the Foundations sign-in (VITE_AUTH_MODE=luxforge), which needs @luxforge/framework
+     installed: npx tsc -p luxforge. Not part of Securo's own `npm run typecheck`. */
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.luxforge.tsbuildinfo"
+  },
+  "include": ["./", "../src"],
+  "exclude": ["../**/*.test.ts", "../**/*.test.tsx", "../src/test/**"]
+}

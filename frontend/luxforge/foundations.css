@@ -1,0 +1,6 @@
+/* Foundations' design tokens and only the utilities its components use. Securo's own index.css
+   already bootstraps Tailwind (preflight, its theme, its utilities), so this adds no preflight
+   and scans no Securo file. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "@luxforge/framework/tailwind.css";

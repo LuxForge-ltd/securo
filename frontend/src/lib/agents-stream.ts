@@ -6,6 +6,7 @@
  * response stream by hand.
  */
 import { WORKSPACE_STORAGE_KEY } from '@/lib/api'
+import { gatewaySignIn, REQUEST_HEADER } from '@/luxforge/mode'
 
 export type AgentStreamEvent =
   | { kind: 'conversation'; conversation_id: string }
@@ -39,6 +40,11 @@ export async function streamChat(opts: SendMessageOptions): Promise<void> {
     Authorization: token ? `Bearer ${token}` : '',
   }
   if (workspaceId) headers['X-Workspace-Id'] = workspaceId
+  // LuxForge fork, sign-in hook 10: behind the Gateway the cookie signs the request in.
+  if (gatewaySignIn) {
+    delete headers.Authorization
+    headers[REQUEST_HEADER] = '1'
+  }
   const res = await fetch(`/api/agents/${opts.agentId}/chat`, {
     method: 'POST',
     signal: opts.signal,

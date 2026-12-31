@@ -80,6 +80,8 @@ import { useLibrary } from '@/contexts/library-context'
 import { AssistantContext } from '@/contexts/assistant-context'
 import { useLocalAuthEnabled } from '@/hooks/use-local-auth'
 import { formatCurrency } from '@/lib/format'
+import { ACCOUNT_SETTINGS_PATH, gatewaySignIn } from '@/luxforge/mode'
+import { GatewayAccountMenuItem } from '@/luxforge/menu'
 
 const QuickAddTransaction = lazy(() => import('@/components/quick-add-transaction'))
 
@@ -807,6 +809,9 @@ function UserMenu({
             {t('auth.changePassword')}
           </DropdownMenuItem>
         )}
+        {/* LuxForge fork, sign-in hook 13 (LUXFORGE.md): behind the Gateway, Foundations Settings
+            holds the password, two-step and passkeys. */}
+        {gatewaySignIn ? <GatewayAccountMenuItem onSelect={() => nav(ACCOUNT_SETTINGS_PATH)} /> : (<>
         {/* Enrolled factors outlive the switch to OIDC-only. Hiding these
             entries would strand the user with a factor and no way to remove
             it, since the product has no recovery codes. */}
@@ -826,6 +831,7 @@ function UserMenu({
           <Fingerprint size={14} />
           {t('auth.passkeysTitle')}
         </DropdownMenuItem>
+        </>)}
         <DropdownMenuItem
           onClick={onBackup}
           className="flex items-center gap-2"

@@ -15,6 +15,7 @@ export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, '')
   const frontendUrl = env.FRONTEND_URL || process.env.FRONTEND_URL
   const backendUrl = env.BACKEND_URL || process.env.BACKEND_URL
+  const gatewaySignIn = (env.VITE_AUTH_MODE || process.env.VITE_AUTH_MODE) === 'luxforge'
   const appVersionRoot = env.APP_VERSION_ROOT || process.env.APP_VERSION_ROOT
   const appVersion = await resolveAppVersion(
     appVersionRoot || import.meta.dirname,
@@ -57,13 +58,17 @@ export default defineConfig(async ({ mode }) => {
           // the pattern above. Leave headroom above its current size.
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/i\//],
+          // LuxForge fork, sign-in hook 8: the Gateway also answers /foundry/ (the session check).
+          navigateFallbackDenylist: [/^\/api\//, /^\/i\//, ...(gatewaySignIn ? [/^\/foundry\//] : [])],
           cleanupOutdatedCaches: true,
         },
       }),
     ],
     resolve: {
       alias: {
+        // LuxForge fork, sign-in hook 8 (LUXFORGE.md): the Foundations screens are built in only with
+        // VITE_AUTH_MODE=luxforge, so @luxforge/framework is needed only then.
+        ...(gatewaySignIn ? { '@/luxforge/sign-in': path.resolve(import.meta.dirname, './luxforge/sign-in.tsx') } : {}),
         '@': path.resolve(import.meta.dirname, './src'),
       },
     },
@@ -76,6 +81,8 @@ export default defineConfig(async ({ mode }) => {
           target: backendUrl ?? 'http://localhost:8000',
           changeOrigin: true,
         },
+        // LuxForge fork, sign-in hook 8: the Gateway's session check, in development.
+        ...(gatewaySignIn ? { '/foundry': { target: backendUrl ?? 'http://localhost:8000', changeOrigin: true } } : {}),
       },
       watch: {
         usePolling: true,
