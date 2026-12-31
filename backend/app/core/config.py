@@ -180,6 +180,18 @@ class Settings(BaseSettings):
     # by default. Off, none of app/household is imported or mounted.
     household_enabled: bool = False
 
+    # LuxForge fork, sign-in hook 1 (LUXFORGE.md, docs/luxforge/adr/0010):
+    # who signs people in. `securo` (the default) is Securo's own sign-in,
+    # unchanged. `luxforge` hands sign-in, registration and recovery to the
+    # application's LuxForge Gateway: Securo's own credential routes are not
+    # mounted, and the caller is the Foundry account Gateway names for each
+    # request, checked against the realm's database. With `securo`, nothing
+    # under app/luxforge is imported.
+    auth_mode: Literal["securo", "luxforge"] = "securo"
+    # The sign-in realm's PostgreSQL database (Gateway's AUTH_DATABASE_URL),
+    # read to check Gateway's service token and the account it acts for.
+    luxforge_auth_database_url: SecretStr = SecretStr("")
+
     # Registration
     registration_enabled: bool = True
 

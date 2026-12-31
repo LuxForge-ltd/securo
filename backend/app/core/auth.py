@@ -124,6 +124,19 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     ) -> User:
         if user_update.password is not None:
             require_local_auth_enabled()
+        if (
+            settings.auth_mode == "luxforge"
+            and user_update.email is not None
+            and user_update.email != user.email
+        ):
+            # LuxForge fork, sign-in hook 5: the address is the realm account's, changed in its
+            # account settings, and copied here from there.
+            from fastapi import HTTPException, status
+
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="EMAIL_MANAGED_BY_SIGN_IN",
+            )
         # The owner choosing their own address ends any request an
         # administrator left waiting (#556): there is nothing left to accept.
         if user_update.email is not None and user_update.email != user.email:
@@ -362,7 +375,16 @@ auth_backend = AuthenticationBackend(
     get_strategy=get_jwt_strategy,
 )
 
-fastapi_users = FastAPIUsers[User, uuid.UUID](get_user_manager, [auth_backend])
+if settings.auth_mode == "luxforge":
+    # LuxForge fork, sign-in hook 2 (LUXFORGE.md): the application's Gateway names the caller
+    # and Securo issues no sessions; nothing under app/luxforge loads otherwise.
+    from app.luxforge.identity import gateway_backend, realm_from_settings
+
+    _auth_backends = [gateway_backend(realm_from_settings(settings))]
+else:
+    _auth_backends = [auth_backend]
+
+fastapi_users = FastAPIUsers[User, uuid.UUID](get_user_manager, _auth_backends)
 
 _session_user = fastapi_users.current_user(active=True, optional=True)
 current_superuser = fastapi_users.current_user(active=True, superuser=True)

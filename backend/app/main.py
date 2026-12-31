@@ -183,42 +183,48 @@ async def database_pool_exhausted(request: Request, exc: PoolTimeoutError) -> JS
         headers={"Retry-After": "5"},
     )
 
-# Auth routes — custom login/logout with 2FA support (mounted first to take precedence)
-app.include_router(
-    custom_auth_router,
-    prefix="/api/auth",
-    tags=["auth"],
-    dependencies=[Depends(login_rate_limit)],
-)
-app.include_router(
-    two_factor_router,
-    prefix="/api/auth",
-    tags=["auth"],
-)
-app.include_router(
-    passkeys_router,
-    prefix="/api/auth",
-    tags=["auth"],
-)
-app.include_router(oidc_auth_router)
-app.include_router(
-    fastapi_users.get_register_router(UserRead, UserCreate),
-    prefix="/api/auth",
-    tags=["auth"],
-    dependencies=[
-        Depends(require_local_auth_enabled),
-        Depends(check_registration_enabled),
-        Depends(register_rate_limit),
-    ],
-)
-app.include_router(
-    password_reset_router,
-    prefix="/api/auth",
-    tags=["auth"],
-    dependencies=[Depends(require_local_auth_enabled), Depends(password_reset_rate_limit)],
-)
+# LuxForge fork, sign-in hook 6 (LUXFORGE.md): with AUTH_MODE=luxforge the application's
+# Gateway signs people in, registers and recovers them, so Securo's own credential routes
+# (password and passkey sign-in, second factors, OIDC, registration, recovery, address
+# changes and first-run setup) are not mounted at all.
+_securo_sign_in = settings.auth_mode != "luxforge"
+if _securo_sign_in:
+    # Auth routes — custom login/logout with 2FA support (mounted first to take precedence)
+    app.include_router(
+        custom_auth_router,
+        prefix="/api/auth",
+        tags=["auth"],
+        dependencies=[Depends(login_rate_limit)],
+    )
+    app.include_router(
+        two_factor_router,
+        prefix="/api/auth",
+        tags=["auth"],
+    )
+    app.include_router(
+        passkeys_router,
+        prefix="/api/auth",
+        tags=["auth"],
+    )
+    app.include_router(oidc_auth_router)
+    app.include_router(
+        fastapi_users.get_register_router(UserRead, UserCreate),
+        prefix="/api/auth",
+        tags=["auth"],
+        dependencies=[
+            Depends(require_local_auth_enabled),
+            Depends(check_registration_enabled),
+            Depends(register_rate_limit),
+        ],
+    )
+    app.include_router(
+        password_reset_router,
+        prefix="/api/auth",
+        tags=["auth"],
+        dependencies=[Depends(require_local_auth_enabled), Depends(password_reset_rate_limit)],
+    )
+    app.include_router(account_email_router)
 app.include_router(user_lookup_router)
-app.include_router(account_email_router)
 # fastapi-users mounts superuser-only `GET`, `PATCH` and `DELETE /{id}` beside
 # `/me`. Through `PATCH /{id}` an administrator could set another account's
 # address, password or flags in one request, with no reason and no entry in the
@@ -267,7 +273,8 @@ app.include_router(collections_router)
 app.include_router(dashboard_router)
 app.include_router(reports_router)
 app.include_router(search_router)
-app.include_router(setup_router)
+if _securo_sign_in:
+    app.include_router(setup_router)
 app.include_router(currencies_router)
 app.include_router(timezones_router)
 app.include_router(fx_rates_router)

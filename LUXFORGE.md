@@ -113,6 +113,44 @@ On LuxRail (Dreadnaught, project `securo`, environment `dev`, LAN only, syntheti
 - To turn it off without losing data, set `HOUSEHOLD_ENABLED=false`. Going back to the upstream
   images is a rollback to the previous deployments: the household only added tables.
 
+## Sign-in through the application's Gateway (L0010)
+
+With `AUTH_MODE=luxforge`, people sign in through Securo's own LuxForge Gateway realm, on Foundry
+accounts and the Foundations screens, instead of Securo's own login. Default `securo` is exactly
+upstream: nothing below is imported and Foundry need not be installed.
+
+| Path | What it holds |
+| --- | --- |
+| `backend/app/luxforge/` | The Gateway caller backend (`identity.py`), the `securo:use` permission and roles (`permissions.py`), the account link model (`models.py`) |
+| `backend/luxforge_migrations/`, `backend/luxforge_alembic.ini` | The sign-in chain (`lf_alembic_version`; `lf_0001` account links, needs Securo at `135`) |
+| `backend/luxforge_tests/` | Sign-in tests on PostgreSQL with a synthetic realm, outside Securo's `tests/` |
+
+Switches: `AUTH_MODE` (`securo` or `luxforge`, default `securo`); with `luxforge`,
+`LUXFORGE_AUTH_DATABASE_URL` (the realm database Gateway uses, separate from Securo's) is required
+and Securo's own login, registration, setup, passkeys, TOTP, OIDC, password reset and email change
+are not mounted. The backend image installs Foundry only when built with `LUXFORGE_SPEC`, a pip
+spec pinned to a Foundry commit (`luxforge[postgres,identity] @ git+https://github.com/LuxForge-ltd/foundry@<commit>`),
+with the `github_token` build secret.
+
+Upstream files touched, each marked `LuxForge fork, sign-in hook N`:
+
+| Hook | File | Edit |
+| --- | --- | --- |
+| 1 | `backend/app/core/config.py` | `auth_mode` and `luxforge_auth_database_url` settings |
+| 2 | `backend/app/core/auth.py` | The Gateway backend replaces the JWT backend when `AUTH_MODE=luxforge` (imported only then) |
+| 3 | `backend/app/household/migrate.py` | Runs and checks the sign-in chain after the household chain, only when `AUTH_MODE=luxforge` |
+| 4 | `backend/app/core/auth_policy.py` | `local_auth_enabled()` is false when `AUTH_MODE=luxforge` |
+| 5 | `backend/app/core/auth.py` | `UserManager.update` refuses an email change (403 `EMAIL_MANAGED_BY_SIGN_IN`) |
+| 6 | `backend/app/main.py` | Securo's credential and setup routers are not mounted when `AUTH_MODE=luxforge` |
+| 7 | `backend/Dockerfile` | Optional `LUXFORGE_SPEC` build argument installs Foundry with the token as a build secret |
+
+Commands, from `backend/`:
+
+```sh
+AUTH_MODE=luxforge python -m app.household.migrate upgrade   # Securo's chain, household (if enabled), then sign-in
+LUXFORGE_TEST_URL=postgresql://... uv run pytest luxforge_tests -p no:cacheprovider   # needs Foundry installed
+```
+
 Securo internals the household calls directly (check at every upstream merge):
 `category_line_service.rescale_template_lines`, `fx_rate_service.stamp_primary_amount` and
 `recurring_transaction_service._first_occurrence_on_or_after` (write-through to recurring rows, L0002).
